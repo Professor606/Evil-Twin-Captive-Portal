@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WiFi Connection</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+</head>
+
+<body>
+  <div class="container">
+    <div class="logo">
+      <!-- Simple WiFi Icon SVG -->
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+        <path
+          d="M12 2C6.97 2 2.33 4.53 0 8.5l12 14.5L24 8.5C21.67 4.53 17.03 2 12 2zm0 3c4.07 0 7.66 1.93 10.05 5h-20.1C4.34 6.93 7.93 5 12 5zm0 4.5c2.61 0 4.96.96 6.77 2.5H5.23C7.04 10.46 9.39 9.5 12 9.5zm0 4.5c1.16 0 2.15.54 2.91 1.35H9.09c.76-.81 1.75-1.35 2.91-1.35z" />
+      </svg>
+    </div>
+
+    <h1>Connect to WiFi</h1>
+    <p class="subtitle">Please enter the password to access the internet.</p>
+
+    <form id="login-form">
+      <div class="input-group">
+        <label for="password">WiFi Password</label>
+        <div class="password-container">
+          <input type="password" id="password" name="wifipassword" placeholder="Enter password" required>
+          <button type="button" id="toggle-password" class="toggle-password">Show</button>
+        </div>
+      </div>
+
+      <button type="submit" id="submit-btn" class="submit-btn">
+        <span>Connect</span>
+        <div class="spinner"></div>
+      </button>
+    </form>
+
+    <div id="status-message" class="status-message"></div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>

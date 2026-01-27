@@ -1,0 +1,7 @@
+node*
+*.log
+wifi.*
+pass*
+status*
+CorrectPassword.txt
+backup
