@@ -2,7 +2,7 @@
 
 > **DISCLAIMER**: This project is for **educational purposes only**. The use of this software on networks or devices you do not own or have permission to test is illegal and unethical. The author assumes no responsibility for misuse.
 
-This project implements a captive portal that mimics a legitimate Wi-Fi login page to capture WPA credentials. It uses `hostapd` for the access point, `dnsmasq` for DNS spoofing, and a Node.js server to handle password verification against a captured handshake.
+This project implements a captive portal that mimics a legitimate Wi-Fi login page to capture password and handle verification against a captured handshake. It uses `hostapd` for the access point, `dnsmasq` for DNS spoofing, `hashcat` for password verification against a captured handshake, and a Express.js server to handle the backend and serve the Captive Portal.
 
 ## Prerequisites
 
