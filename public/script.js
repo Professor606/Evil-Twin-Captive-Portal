@@ -6,24 +6,45 @@ document.addEventListener('DOMContentLoaded', () => {
     const statusMessage = document.getElementById('status-message');
     const container = document.querySelector('.container');
 
+    let isConnected = false;
+
     // Toggle Password Visibility
     togglePasswordBtn.addEventListener('click', () => {
-        const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
-        passwordInput.setAttribute('type', type);
-
-        // Change icon (simple text for now, could be SVG)
-        togglePasswordBtn.textContent = type === 'password' ? 'Show' : 'Hide';
+        const isHidden = passwordInput.getAttribute('type') === 'password';
+        passwordInput.setAttribute('type', isHidden ? 'text' : 'password');
+        togglePasswordBtn.textContent = isHidden ? 'Hide' : 'Show';
+        togglePasswordBtn.setAttribute('aria-pressed', String(isHidden));
+        togglePasswordBtn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
     });
+
+    // Safe JSON response parser for non-JSON error responses (e.g., 429/500/proxy errors)
+    async function parseResponseBody(response) {
+        const contentType = response.headers.get('content-type') || '';
+        if (!contentType.includes('application/json')) {
+            return {};
+        }
+        try {
+            return await response.json();
+        } catch {
+            return {};
+        }
+    }
 
     // Handle Form Submission
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (isConnected) return;
 
         const password = passwordInput.value;
 
-        // Basic validation
+        // WPA2-PSK validation (8 to 63 characters)
         if (password.length < 8) {
             showError('Password must be at least 8 characters');
+            shakeForm();
+            return;
+        }
+        if (password.length > 63) {
+            showError('Password must not exceed 63 characters');
             shakeForm();
             return;
         }
@@ -40,39 +61,50 @@ document.addEventListener('DOMContentLoaded', () => {
                 body: JSON.stringify({ wifipassword: password })
             });
 
-            const data = await response.json();
+            const data = await parseResponseBody(response);
 
             if (response.ok) {
+                isConnected = true;
                 showSuccess('Connected successfully!');
-                // Optional: Redirect or close window
+                submitBtn.disabled = true;
+                passwordInput.disabled = true;
+                togglePasswordBtn.disabled = true;
                 setTimeout(() => {
-                    // Simulate redirection or completion
-                    statusMessage.textContent = "Internet access granted.";
+                    statusMessage.textContent = 'Internet access granted.';
                 }, 1500);
-            } else {
-                showError(data.message || 'Incorrect password');
-                passwordInput.value = '';
-                shakeForm();
+                return;
             }
 
-        } catch (error) {
-            console.error('Error:', error);
+            if (response.status === 429) {
+                const retryAfter = response.headers.get('retry-after');
+                const waitHint = retryAfter ? ` Try again in ${retryAfter}s.` : '';
+                showError((data.message || 'Too many attempts.') + waitHint);
+                shakeForm();
+                return;
+            }
+
+            showError(data.message || 'Incorrect password');
+            passwordInput.value = '';
+            shakeForm();
+        } catch {
             showError('Connection error. Please try again.');
         } finally {
-            setLoading(false);
+            setLoading(false, isConnected);
         }
     });
 
-    function setLoading(isLoading) {
+    function setLoading(isLoading, keepDisabled = false) {
         if (isLoading) {
             submitBtn.classList.add('loading');
             submitBtn.disabled = true;
             passwordInput.disabled = true;
         } else {
             submitBtn.classList.remove('loading');
-            submitBtn.disabled = false;
-            passwordInput.disabled = false;
-            passwordInput.focus();
+            if (!keepDisabled) {
+                submitBtn.disabled = false;
+                passwordInput.disabled = false;
+                passwordInput.focus();
+            }
         }
     }
 
@@ -96,7 +128,6 @@ document.addEventListener('DOMContentLoaded', () => {
         void container.offsetWidth; // Trigger reflow
         container.classList.add('shake');
 
-        // Remove class after animation to allow re-triggering
         setTimeout(() => {
             container.classList.remove('shake');
         }, 500);

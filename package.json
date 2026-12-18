@@ -1,13 +1,23 @@
 {
   "name": "evil-twin-captive-portal",
-  "version": "1.0.0-beta.1",
-  "description": "",
+  "version": "1.1.0",
+  "description": "Authorized-lab captive portal verification server and hardened AP setup scripts",
   "main": "server.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "scripts": {
     "dev": "nodemon server.js",
-    "start": "node server.js"
+    "start": "node server.js",
+    "check": "node --check server.js && node --check public/script.js && node --check test/server.test.js",
+    "test": "node --test"
   },
-  "keywords": [],
+  "keywords": [
+    "cybersecurity",
+    "captive-portal",
+    "wpa2",
+    "security-lab"
+  ],
   "author": "",
   "license": "ISC",
   "dependencies": {

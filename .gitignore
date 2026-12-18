@@ -1,7 +1,10 @@
-node*
+node_modules/
 *.log
 wifi.*
-pass*
-status*
+passwd_*.txt
+status_*.txt
 CorrectPassword.txt
 backup
+.env
+runtime/
+*.tmp
